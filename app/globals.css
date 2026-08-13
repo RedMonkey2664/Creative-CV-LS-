@@ -1,0 +1,135 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-void-900 text-paper font-body antialiased;
+  }
+
+  /* DESIGN.md § Accessibility floor: 2px signal-amber outline, offset 2px,
+     on every interactive element. */
+  :focus-visible {
+    @apply outline-signal-amber;
+    outline-width: 2px;
+    outline-style: solid;
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    @apply bg-signal-amber text-void-900;
+  }
+
+  /* The class is added by HexCursor only on fine-pointer devices, so touch and
+     any browser where the component doesn't mount keeps its native cursor.
+     !important is needed to beat the UA's cursor:pointer on links. */
+  html.hex-cursor,
+  html.hex-cursor * {
+    cursor: none !important;
+  }
+}
+
+@layer components {
+  /* Small structural labels — coordinates, project stats, nav numbers.
+     Not for body copy (DESIGN.md § Type). */
+  .mono-label {
+    @apply font-mono text-mono-label uppercase;
+  }
+
+  /* Nav variant: steps down on narrow viewports so the wordmark and three
+     items stay on one line at 375px. */
+  .mono-label-nav {
+    @apply font-mono text-mono-label-sm uppercase;
+  }
+
+  @screen sm {
+    .mono-label-nav {
+      @apply text-mono-label;
+    }
+  }
+
+  /* The portrait's reveal is hover-driven, and touch devices have no hover —
+     without this the photo would stay greyed and fogged on phones forever.
+     There, it simply starts revealed. */
+  @media (hover: none) {
+    .portrait-media {
+      filter: none;
+    }
+
+    .portrait-fog {
+      opacity: 0.6;
+    }
+
+    .portrait-tint {
+      opacity: 0;
+    }
+  }
+
+  /* Scroll cue bob. CSS rather than JS because nothing else animates this
+     element, and the global reduced-motion rule already flattens it. */
+  @keyframes hero-cue-bob {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(4px);
+    }
+  }
+
+  .hero-cue-bob {
+    animation: hero-cue-bob 1.9s ease-in-out infinite;
+  }
+
+  /* Keeps the headline legible over any reveal state (DESIGN.md § Layout).
+     Runs out by ~55% so the right half of the grid — where the buried artwork
+     sits — pings at full strength. */
+  .hero-scrim {
+    /* Mobile: the copy spans the full width, so the grid stays damped all the
+       way across rather than clearing on one side. */
+    background-image: linear-gradient(
+      to right,
+      theme('colors.void-900') 0%,
+      rgb(11 14 26 / 0.86) 45%,
+      rgb(11 14 26 / 0.62) 100%
+    );
+  }
+
+  @screen md {
+    .hero-scrim {
+      background-image: linear-gradient(
+        to right,
+        theme('colors.void-900') 0%,
+        theme('colors.void-900') 26%,
+        rgb(11 14 26 / 0.82) 42%,
+        transparent 58%
+      );
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  /* Blanket safety net. Motion components additionally branch on the
+     `useReducedMotion` hook so they never *start* an animation in this
+     mode — this rule only catches anything that slips past. */
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
