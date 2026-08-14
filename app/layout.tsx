@@ -4,6 +4,7 @@ import './globals.css';
 import { site } from '@/lib/content';
 import MotionProvider from '@/components/ui/MotionProvider';
 import HexCursor from '@/components/ui/HexCursor';
+import BootScreen from '@/components/ui/BootScreen';
 
 // Variable axes rather than pinned static weights: the display face gets true
 // 600/700 cuts instead of browser-synthesised ones, which is most of what makes
@@ -60,6 +61,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Skip to content
         </a>
         <MotionProvider>
+          <BootScreen />
           <HexCursor />
           {children}
         </MotionProvider>
